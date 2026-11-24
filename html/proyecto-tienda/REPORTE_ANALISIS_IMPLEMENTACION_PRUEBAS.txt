@@ -1,0 +1,589 @@
+================================================================================
+REPORTE DE ANÁLISIS, IMPLEMENTACIÓN Y PRUEBAS UNITARIAS
+Proyecto: tortilleriaGestionPedidos
+Fecha: 23/11/2026
+Raíz de trabajo: /home/chimil/Documentos/Escuela/sem/imp/proy/tortilleriaGestionPedidos/html/proyecto-tienda
+Herramienta de pruebas: Vitest 5.1.1
+================================================================================
+
+1. OBJETIVO DEL TRABAJO
+--------------------------------------------------------------------------------
+Analizar el JavaScript del proyecto, extraer la lógica pura que pueda probarse sin
+DOM, crear módulos de validación con el nombre <archivo>Validaciones.js y agregar
+pruebas unitarias con Vitest.
+
+Alcance acordado:
+- Módulos 2_catalog, 3_ecommerce, 4_pos, 5_logistics, 6_cash y 7_reports.
+- core/ApiManager.js.
+- Cambios necesarios en 1_auth para conectar sus validadores existentes.
+- Generar este reporte en html/proyecto-tienda.
+
+No se modificaron reglas de negocio, endpoints ni el esquema de base de datos.
+No se agregaron dependencias ni se hizo commit.
+
+2. ESTRUCTURA DE ARCHIVOS RELEVANTE
+--------------------------------------------------------------------------------
+html/proyecto-tienda/
+├── package.json
+├── vitest.config.js
+├── core/
+│   ├── ApiManager.js
+│   ├── apiManagerValidaciones.js                    (nuevo)
+│   └── UnitTest/
+│       └── apiManagerValidaciones.test.js           (nuevo)
+├── modules/
+│   ├── 1_auth/ui/
+│   │   ├── authService.js                           (modificado)
+│   │   ├── authValidaciones.js
+│   │   ├── login.php                                (modificado)
+│   │   ├── recoveryService.js                       (modificado)
+│   │   ├── recoveryValidaciones.js
+│   │   ├── recuperar.php                            (modificado)
+│   │   ├── registroService.js                        (analizado, sin cambios)
+│   │   └── UnitTest/
+│   │       ├── authService.test.js                   (existente, 4 pruebas)
+│   │       └── recoveryService.test.js               (existente, 19 pruebas)
+│   ├── 2_catalog/ui/
+│   │   ├── catalog.js                                (analizado, sin cambios)
+│   │   ├── catalogUI.js                              (analizado, sin cambios)
+│   │   ├── catalogValidaciones.js                    (nuevo)
+│   │   └── UnitTest/catalogValidaciones.test.js      (nuevo)
+│   ├── 3_ecommerce/ui/
+│   │   ├── checkout.js                               (analizado, sin cambios)
+│   │   ├── trackingUI.js                             (analizado, sin cambios)
+│   │   ├── checkoutValidaciones.js                   (nuevo)
+│   │   ├── trackingValidaciones.js                   (nuevo)
+│   │   └── UnitTest/
+│   │       ├── checkoutValidaciones.test.js          (nuevo)
+│   │       └── trackingValidaciones.test.js          (nuevo)
+│   ├── 4_pos/ui/
+│   │   ├── posService.js                             (analizado, sin cambios)
+│   │   ├── posUI.js                                  (analizado, sin cambios)
+│   │   ├── posOrderUI.js                             (analizado, sin cambios)
+│   │   ├── posValidaciones.js                        (nuevo)
+│   │   ├── posOrderValidaciones.js                   (nuevo)
+│   │   └── UnitTest/
+│   │       ├── posValidaciones.test.js               (nuevo)
+│   │       └── posOrderValidaciones.test.js          (nuevo)
+│   ├── 5_logistics/ui/
+│   │   ├── deliveryUI.js                             (analizado, sin cambios)
+│   │   ├── mapRoutes.js                              (analizado, sin cambios)
+│   │   ├── deliveryValidaciones.js                   (nuevo)
+│   │   ├── mapRoutesValidaciones.js                  (nuevo)
+│   │   └── UnitTest/
+│   │       ├── deliveryValidaciones.test.js          (nuevo)
+│   │       └── mapRoutesValidaciones.test.js         (nuevo)
+│   ├── 6_cash/ui/
+│   │   ├── cajaService.js                            (analizado, sin cambios)
+│   │   ├── cajaUI.js                                 (analizado, sin cambios)
+│   │   ├── cajaValidaciones.js                       (nuevo)
+│   │   └── UnitTest/cajaValidaciones.test.js         (nuevo)
+│   └── 7_reports/ui/
+│       ├── cashUI.js                                 (vacío, 0 líneas)
+│       ├── reporteServices.js                        (vacío, 0 líneas)
+│       └── reportesui.js                             (vacío, 0 líneas)
+└── REPORTE_ANALISIS_IMPLEMENTACION_PRUEBAS.txt       (este archivo)
+
+3. INVENTARIO DE FUNCIONES ANALIZADAS POR ARCHIVO
+--------------------------------------------------------------------------------
+core/ApiManager.js
+  - obtener(endpoint, params): comunicación externa (fetch GET).
+  - publicar(endpoint, cuerpo): comunicación externa (fetch POST JSON).
+  - publicarFormulario(endpoint, formulario): comunicación externa (fetch POST FormData).
+  - _procesarRespuesta(respuesta): transformación de respuesta HTTP; extraída.
+
+modules/2_catalog/ui/catalog.js
+  - formatearPrecio(precio): pura; extraída.
+  - crearTarjeta(producto): interfaz/DOM (genera HTML).
+  - mostrarAlerta / ocultarAlerta: interfaz/DOM.
+  - renderizarProductos(productos): interfaz/DOM.
+  - manejarClicTarjeta(evento): interfaz/DOM.
+  - cargarProductos(): comunicación externa + interfaz.
+  - filtrarYRenderizar(criterios): mezcla de lógica pura y DOM; la parte pura
+    fue extraída como filtrarProductos.
+  - inicializar(): interfaz/DOM.
+
+modules/2_catalog/ui/catalogUI.js
+  - aplicarFiltros(): interfaz/DOM.
+  - registrarEventos(): interfaz/DOM.
+  - inicializar(): interfaz/DOM.
+
+modules/3_ecommerce/ui/checkout.js
+  - actualizarEtiquetasHorario(): interfaz/DOM.
+  - validarHorarioEntrega(): lógica de fechas y mensajes; extraída.
+  - actualizarCarrito(): interfaz/DOM + cálculos; cálculos extraídos.
+  - mostrarModalErrorPedido, restablecerModalConfirmacion,
+    mostrarPedidoConfirmado, mostrarError, mostrarExito, ocultarAlertas,
+    escapeHtml, formatearFechaParaInput, asignarValorCampoDireccion:
+    interfaz/DOM.
+  - manejadores de submit, click y pedido:repetir: interfaz/DOM.
+
+modules/3_ecommerce/ui/trackingUI.js
+  - crearElemento, mostrarAlerta, ocultarAlerta: interfaz/DOM.
+  - formatearFecha, formatearCantidad, formatearFechaPaso: puras; extraídas.
+  - crearLineaTiempoPedido: interfaz/DOM; su cálculo de estados fue extraído.
+  - puedeCancelarPedido: pura; extraída.
+  - crearTarjetaPedido: interfaz/DOM.
+  - cancelarPedidoCliente, repetirPedido: comunicación externa + navegación.
+  - renderizarPedidos: interfaz/DOM.
+  - cargarPedidos: comunicación externa.
+
+modules/4_pos/ui/posService.js
+  - obtenerPedidosPendientes, resolverPedido, buscarClientes, crearPedido,
+    obtenerPedidoParaCobro, cobrarPedido: comunicación externa. Sin lógica pura.
+
+modules/4_pos/ui/posUI.js
+  - formatearFecha: pura; extraída.
+  - crearTexto, crearTarjetaPedido: interfaz/DOM.
+  - reproducirAlerta: interfaz/audio.
+  - normalizarTexto, textoBusquedaPedido, filtrarPedidos: puras; extraídas.
+  - calcular total del pedido: cálculo puro dentro de crearTarjetaPedido;
+    extraído como calcularTotalPedido.
+  - mostrarPedidos, cargarPedidos, resolverPedido: interfaz/DOM + comunicación.
+  - manejadores de eventos: interfaz/DOM.
+
+modules/4_pos/ui/posOrderUI.js
+  - cambiarVista, mostrarAlerta, limpiarAlerta, limpiarCliente,
+    seleccionarCliente, renderizarClientes: interfaz/DOM.
+  - buscarClientes: comunicación externa + interfaz.
+  - actualizarDisponibilidadRegistro: interfaz/DOM.
+  - renderizarTicket: interfaz/DOM + cálculo de total; cálculo extraído.
+  - manejadores de productos, entrega y registro: interfaz/DOM + comunicación.
+  - validaciones de cantidad, fecha, horario y dirección: puras; extraídas.
+
+modules/5_logistics/ui/deliveryUI.js
+  - elemento: interfaz/DOM.
+  - moneda, formatearFecha: puras; extraídas.
+  - crearTarjetaEntrega, mostrarEntregas: interfaz/DOM.
+  - normalización de teléfono: pura; extraída.
+  - cargarRuta, confirmar entrega: comunicación externa.
+
+modules/5_logistics/ui/mapRoutes.js
+  - crearEnlace(entrega): pura; extraída como crearEnlaceMapa.
+
+modules/6_cash/ui/cajaService.js
+  - obtenerPedido, registrarPago: comunicación externa. Sin lógica pura.
+
+modules/6_cash/ui/cajaUI.js
+  - mostrarAlerta: interfaz/DOM.
+  - formatoMoneda: pura; extraída.
+  - pintarPedido: interfaz/DOM.
+  - actualizarCambio: cálculo puro + DOM; cálculo extraído como calcularCambio.
+  - imprimirTicket: interfaz/DOM + impresión.
+  - cargarPedido: comunicación externa.
+  - manejadores de eventos: interfaz/DOM.
+
+modules/7_reports/ui/*.js
+  - Archivos vacíos. No hay funciones que analizar ni probar.
+
+modules/1_auth/ui/authValidaciones.js
+  - verificarCampos(correo, contrasena): pura. Usada ahora por authService.js.
+  - filtrarCodigo(codigo): pura, pero no se usa en authService.js.
+
+modules/1_auth/ui/recoveryValidaciones.js
+  - verificarCorreo, filtrarCodigo, verificarCodigo, verificarLongitud,
+    verificarMayuscula, verificarNumero, verificarCoincidencia,
+    validarNuevaContrasena: puras. Importadas ahora por recoveryService.js.
+
+modules/1_auth/ui/registroService.js
+  - Lógica de validación de correo, teléfono, contraseña, confirmación y
+    construcción de carga útil, atrapada dentro de DOMContentLoaded.
+    Analizada, pero no modificada ni probada en este trabajo.
+
+4. EXPLICACIÓN BREVE DE LAS FUNCIONES EXTRAÍDAS
+--------------------------------------------------------------------------------
+core/apiManagerValidaciones.js
+  - construirQueryString(params): recibe un objeto y devuelve el query string
+    con "?" o cadena vacía.
+  - construirUrl(endpoint, params, urlBase): devuelve la URL completa.
+  - extraerMensajeError(datos, estadoHttp): devuelve datos.mensaje, datos.error
+    o "Error HTTP <estado>".
+  - procesarRespuesta(respuesta): recibe un objeto tipo Response, intenta leer
+    JSON, lanza Error si !ok y devuelve los datos si la respuesta es correcta.
+
+modules/2_catalog/ui/catalogValidaciones.js
+  - formatearPrecio(precio): devuelve el precio en formato de moneda es-MX.
+  - esProductoDisponible(producto): true si Number(disponible) === 1.
+  - normalizarTextoBusqueda(valor): recorta y pasa a minúsculas.
+  - filtrarProductos(productos, criterios): devuelve los productos que cumplen
+    búsqueda por nombre, unidad y disponibilidad.
+
+modules/3_ecommerce/ui/checkoutValidaciones.js
+  - calcularTotales(carrito): devuelve { subtotal, totalArticulos, total }.
+  - agregarItemAlCarrito(carrito, item): devuelve un carrito nuevo; incrementa
+    cantidad si el producto ya existe.
+  - validarHorarioEntrega(fecha, tipoEntrega, ahora): devuelve
+    { valido, mensaje }; exige fecha futura y hora entre 07:00 y 17:00.
+  - esErrorFueraDeCobertura(mensaje): detecta el texto de cobertura.
+  - construirDatosPedido(opciones): arma items, tipo de entrega, fecha y
+    dirección guardada o manual.
+
+modules/3_ecommerce/ui/trackingValidaciones.js
+  - obtenerClaseEstado(estado): devuelve la clase CSS del estado.
+  - puedeCancelarPedido(pedido): true solo si está Pendiente.
+  - obtenerPasosPedido(pedido): devuelve los cuatro pasos de la línea de tiempo.
+  - determinarEstadoPaso(pedido, indice, pasos): devuelve "completado",
+    "actual", "cancelado actual" o "pendiente".
+  - formatearCantidad(valor): cantidad con hasta dos decimales.
+  - formatearFecha(valor): fecha larga en es-MX o texto de respaldo.
+  - formatearFechaPaso(valor): fecha corta o cadena vacía.
+
+modules/4_pos/ui/posValidaciones.js
+  - normalizarTexto(valor): quita acentos, minúsculas y recorta.
+  - formatearNumeroPedido(id): devuelve "PED-000001".
+  - textoBusquedaPedido(pedido): concatena campos buscables y normaliza.
+  - filtrarPedidos(pedidos, termino): exige que todos los términos aparezcan.
+  - calcularTotalPedido(pedido): suma cantidad * precio_unitario de los detalles.
+  - formatearFecha(fecha): fecha en es-MX con respaldo para valores inválidos.
+
+modules/4_pos/ui/posOrderValidaciones.js
+  - calcularTotalTicket(articulos): suma cantidad * precio.
+  - agregarArticuloTicket(articulos, nuevo): devuelve ticket nuevo; incrementa
+    cantidad si el producto ya existe.
+  - esCantidadValida(cantidad): número finito mayor que cero.
+  - esTerminoBusquedaClienteValido(termino): al menos 2 caracteres.
+  - validarHorarioEntrega(fecha, ahora): fecha futura y hora entre 07:00 y 17:00.
+  - validarDireccionDomicilio(direccion): exige calle y municipio.
+
+modules/5_logistics/ui/mapRoutesValidaciones.js
+  - crearDestino(entrega): coordenadas si existen; si no, dirección completa.
+  - crearEnlaceMapa(entrega): URL de Google Maps con api=1 y destination.
+
+modules/5_logistics/ui/deliveryValidaciones.js
+  - normalizarTelefono(telefono): deja solo dígitos y "+".
+  - formatearMoneda(monto): devuelve "$12.50".
+  - formatearFechaEntrega(fecha): fecha en es-MX o respaldo.
+
+modules/6_cash/ui/cajaValidaciones.js
+  - formatearMoneda(monto): devuelve "$12.50".
+  - calcularCambio(total, efectivo): devuelve { valido, cambio, faltante,
+    mensajeFaltante }.
+  - formatearNumeroPedido(id): devuelve "PED-000001".
+
+5. CLASIFICACIÓN DE FUNCIONES
+--------------------------------------------------------------------------------
+Lógica pura (probada):
+  - core/apiManagerValidaciones.js: 4 funciones.
+  - 2_catalog/catalogValidaciones.js: 4 funciones.
+  - 3_ecommerce/checkoutValidaciones.js: 5 funciones.
+  - 3_ecommerce/trackingValidaciones.js: 7 funciones.
+  - 4_pos/posValidaciones.js: 6 funciones.
+  - 4_pos/posOrderValidaciones.js: 6 funciones.
+  - 5_logistics/mapRoutesValidaciones.js: 2 funciones.
+  - 5_logistics/deliveryValidaciones.js: 3 funciones.
+  - 6_cash/cajaValidaciones.js: 3 funciones.
+
+Interfaz/DOM (no probadas unitariamente):
+  - Funciones de renderizado, alertas, modales, eventos, manipulación de clases,
+    creación de nodos, impresión y navegación en todos los servicios.
+  - Se dejaron intactas para no alterar el comportamiento visual.
+
+Comunicación externa:
+  - ApiManager.obtener / publicar / publicarFormulario.
+  - PosService.*, CajaService.*.
+  - Llamadas fetch directas de checkout.js, trackingUI.js, deliveryUI.js y
+    cajaUI.js.
+  - No se hicieron peticiones reales en las pruebas.
+
+6. PROBLEMAS ENCONTRADOS ANTES DE LOS CAMBIOS
+--------------------------------------------------------------------------------
+a) En 1_auth, authService.js y recoveryService.js no importaban sus módulos de
+   validación. Las pruebas existentes probaban authValidaciones.js y
+   recoveryValidaciones.js, pero los servicios usaban copias locales. Es decir,
+   había pruebas verdes que no garantizaban el comportamiento del servicio.
+
+b) La mayor parte de la lógica pura de los módulos 2-7 estaba dentro de
+   callbacks DOMContentLoaded, IIFE o controladores de eventos. No se podía
+   importar directamente en Vitest sin simular el DOM.
+
+c) No existían módulos de validación para catálogo, checkout, seguimiento, POS,
+   logística ni caja.
+
+d) vitest.config.js solo incluía modules/**/UnitTest/**/*.test.js. Las pruebas
+   de core/UnitTest no se habrían ejecutado.
+
+e) La aplicación usa scripts clásicos con variables globales (Catalogo,
+   CatalogoUI, PosService, CajaService, MapRoutes, etc.). Convertir todos los
+   servicios a módulos ES para importar las validaciones implicaría cambiar la
+   carga de scripts y el orden de ejecución, con riesgo de romper la interfaz.
+
+f) Las validaciones de fecha y horario estaban duplicadas entre checkout.js y
+   posOrderUI.js, con mensajes distintos.
+
+g) posOrderUI.js no rechazaba explícitamente una fecha inválida: una cadena no
+   parseable producía NaN y podía superar las comparaciones. La versión extraída
+   sí la rechaza, pero el servicio original no fue modificado.
+
+h) mapRoutes.js comprobaba latitud/longitud contra null, no contra undefined.
+   La versión extraída trata ambos como ausentes.
+
+i) authValidaciones.js exporta filtrarCodigo, pero no se usa en authService.js.
+
+j) registroService.js contiene lógica pura de correo, teléfono, contraseña y
+   carga útil, pero no tiene módulo de validación ni pruebas.
+
+k) Los archivos JavaScript de 7_reports están vacíos (0 líneas).
+
+l) Las pruebas de fechas dependen del locale es-MX. Se usaron aserciones
+   flexibles (toContain) para no acoplar el resultado a una versión de ICU.
+
+7. CAMBIOS IMPLEMENTADOS
+--------------------------------------------------------------------------------
+Archivos nuevos (9 módulos de validación):
+  - core/apiManagerValidaciones.js
+  - modules/2_catalog/ui/catalogValidaciones.js
+  - modules/3_ecommerce/ui/checkoutValidaciones.js
+  - modules/3_ecommerce/ui/trackingValidaciones.js
+  - modules/4_pos/ui/posValidaciones.js
+  - modules/4_pos/ui/posOrderValidaciones.js
+  - modules/5_logistics/ui/mapRoutesValidaciones.js
+  - modules/5_logistics/ui/deliveryValidaciones.js
+  - modules/6_cash/ui/cajaValidaciones.js
+
+Archivos nuevos (9 archivos de prueba, 144 pruebas nuevas):
+  - core/UnitTest/apiManagerValidaciones.test.js (15)
+  - modules/2_catalog/ui/UnitTest/catalogValidaciones.test.js (20)
+  - modules/3_ecommerce/ui/UnitTest/checkoutValidaciones.test.js (23)
+  - modules/3_ecommerce/ui/UnitTest/trackingValidaciones.test.js (19)
+  - modules/4_pos/ui/UnitTest/posValidaciones.test.js (20)
+  - modules/4_pos/ui/UnitTest/posOrderValidaciones.test.js (18)
+  - modules/5_logistics/ui/UnitTest/mapRoutesValidaciones.test.js (7)
+  - modules/5_logistics/ui/UnitTest/deliveryValidaciones.test.js (10)
+  - modules/6_cash/ui/UnitTest/cajaValidaciones.test.js (12)
+
+Archivos modificados:
+  - vitest.config.js: se agregó core/UnitTest/**/*.test.js al include para que
+    las pruebas del núcleo se ejecuten.
+  - modules/1_auth/ui/authService.js: importa verificarCampos desde
+    authValidaciones.js y lo usa para habilitar el botón. Se eliminó la copia
+    local de la regla.
+  - modules/1_auth/ui/login.php: el script authService.js se carga con
+    type="module" para permitir el import.
+  - modules/1_auth/ui/recoveryService.js: importa verificarCorreo, filtrarCodigo,
+    verificarCodigo, verificarLongitud, verificarMayuscula, verificarNumero y
+    verificarCoincidencia; se reemplazaron las copias locales.
+  - modules/1_auth/ui/recuperar.php: el script recoveryService.js se carga con
+    type="module" para permitir el import.
+  - Comentarios de cabecera de authService.js, recoveryService.js y login.php
+    actualizados para reflejar la carga como módulo ES.
+
+Archivos NO modificados:
+  - Servicios de los módulos 2-7 y sus vistas PHP.
+  - registroService.js.
+  - authValidaciones.js y recoveryValidaciones.js (solo se importaron).
+  - Archivos vacíos de 7_reports.
+  - .gitignore, Dockerfile, html/vendor, html/lapicitoTestE2026 y opencode.md;
+    ya tenían cambios o estaban sin trackear antes de este trabajo.
+
+No se agregaron dependencias. No se hizo commit ni push.
+
+8. CONEXIÓN ENTRE VALIDACIONES Y SERVICIOS
+--------------------------------------------------------------------------------
+Módulo 1_auth:
+  - authService.js ahora importa verificarCampos desde authValidaciones.js.
+    La función pura decide si ambos campos tienen contenido; el servicio solo
+    actualiza el botón y los atributos aria.
+  - recoveryService.js ahora importa las siete validaciones puras y las usa en
+    los pasos 1, 2 y 5. Los mensajes, IDs y eventos del DOM no cambiaron.
+  - Para que los imports funcionen en el navegador, login.php y recuperar.php
+    cargan los servicios con type="module". Los módulos son autocontenidos y no
+    dependen de variables globales de otros scripts.
+
+Módulos 2-7:
+  - Los módulos <archivo>Validaciones.js son módulos ES puros y se usan en las
+    pruebas.
+  - Los servicios originales siguen siendo scripts clásicos y conservan su
+    lógica equivalente. No se conectaron mediante import para no convertirlos
+    todos a módulos ES ni alterar el orden de carga y las variables globales.
+  - Consecuencia: las pruebas validan la lógica extraída, pero no el cableado
+    exacto del servicio 2-7. Esta limitación se detalla en la sección 11.
+
+9. PRUEBAS UNITARIAS REALIZADAS
+--------------------------------------------------------------------------------
+Resumen: 167 pruebas en 11 archivos; 144 nuevas y 23 existentes de 1_auth.
+
+core/UnitTest/apiManagerValidaciones.test.js (15)
+  - construirQueryString: sin parámetros -> ''; un parámetro -> '?categoria=maiz';
+    varios -> orden estable; espacios -> codificados con +.
+  - construirUrl: base por defecto, con parámetros y base personalizada.
+  - extraerMensajeError: mensaje, error, respaldo por estado y prioridad.
+  - procesarRespuesta: JSON correcto, JSON inválido -> null, error con mensaje
+    del backend, error sin cuerpo -> 'Error HTTP 503'.
+
+modules/2_catalog/ui/UnitTest/catalogValidaciones.test.js (20)
+  - formatearPrecio: decimal, entero, cero y símbolo de moneda.
+  - esProductoDisponible: 1, "1", 0, "0" y ausente.
+  - filtrarProductos: sin criterios, mayúsculas, espacios, unidad, solo
+    disponibles, combinación, sin coincidencias, lista vacía e inmutabilidad.
+  - normalizarTextoBusqueda: recorte, minúsculas, null y undefined.
+
+modules/3_ecommerce/ui/UnitTest/checkoutValidaciones.test.js (23)
+  - calcularTotales: suma, carrito vacío, strings y decimales.
+  - agregarItemAlCarrito: producto nuevo, existente e inmutabilidad.
+  - validarHorarioEntrega: futuro válido, 07:00, 17:00, 06:59, 17:01, pasado,
+    fecha inválida, mensajes de recogida y fuera de horario.
+  - esErrorFueraDeCobertura: mensaje de cobertura, otro error y null.
+  - construirDatosPedido: items, dirección guardada, dirección manual y
+    recogida en local.
+
+modules/3_ecommerce/ui/UnitTest/trackingValidaciones.test.js (19)
+  - obtenerClaseEstado: cinco estados y estado desconocido.
+  - puedeCancelarPedido: Pendiente, En Proceso, Entregado, Cancelado y null.
+  - obtenerPasosPedido: flujo normal y cancelado.
+  - determinarEstadoPaso: Pendiente, En Proceso, En Ruta, Entregado, Cancelado
+    con y sin fechas.
+  - formatearCantidad: entero, decimal y texto.
+  - formatearFecha y formatearFechaPaso: válidas, vacías e inválidas.
+
+modules/4_pos/ui/UnitTest/posValidaciones.test.js (20)
+  - normalizarTexto: acentos, espacios, null y undefined.
+  - formatearNumeroPedido: ceros a la izquierda y IDs largos.
+  - textoBusquedaPedido: nombre, apellidos, teléfono, número, dirección, canal,
+    estado y tipo de entrega.
+  - filtrarPedidos: sin término, nombre con acentos, número, varios términos,
+    sin coincidencias y lista vacía.
+  - calcularTotalPedido: suma, strings, sin detalles y decimales.
+  - formatearFecha: válida, vacía e inválida.
+
+modules/4_pos/ui/UnitTest/posOrderValidaciones.test.js (18)
+  - calcularTotalTicket: suma, vacío, strings y decimales.
+  - agregarArticuloTicket: nuevo, existente e inmutabilidad.
+  - esCantidadValida: positivos, cero, negativos, texto y NaN.
+  - esTerminoBusquedaClienteValido: dos caracteres, espacios, uno y null.
+  - validarHorarioEntrega: futuro, 07:00, 17:00, 06:59, 17:01, pasado e inválido.
+  - validarDireccionDomicilio: completa, sin calle, sin municipio y null.
+
+modules/5_logistics/ui/UnitTest/mapRoutesValidaciones.test.js (7)
+  - crearDestino: coordenadas numéricas, texto, null, undefined y sin datos.
+  - crearEnlaceMapa: URL base, api=1, coordenadas y dirección con acentos.
+
+modules/5_logistics/ui/UnitTest/deliveryValidaciones.test.js (10)
+  - normalizarTelefono: dígitos, prefijo +, letras y valores vacíos.
+  - formatearMoneda: decimal, texto y cero.
+  - formatearFechaEntrega: válida, vacía e inválida.
+
+modules/6_cash/ui/UnitTest/cajaValidaciones.test.js (12)
+  - formatearMoneda: decimal, texto y cero.
+  - calcularCambio: pago exacto, con cambio, insuficiente, efectivo vacío, no
+    numérico, total cero y decimales.
+  - formatearNumeroPedido: ceros a la izquierda e IDs largos.
+
+modules/1_auth/ui/UnitTest/authService.test.js (4, existentes)
+  - verificarCampos: ambos campos, correo vacío, contraseña vacía y correo con
+    espacios.
+
+modules/1_auth/ui/UnitTest/recoveryService.test.js (19, existentes)
+  - verificarCorreo, filtrarCodigo, verificarCodigo, verificarLongitud,
+    verificarMayuscula, verificarNumero, verificarCoincidencia y
+    validarNuevaContrasena, con casos válidos, inválidos, límite y vacíos.
+
+10. COMANDOS EJECUTADOS Y RESULTADO REAL
+--------------------------------------------------------------------------------
+Directorio:
+  /home/chimil/Documentos/Escuela/sem/imp/proy/tortilleriaGestionPedidos/html/proyecto-tienda
+
+Comando 1 (verboso, usado durante la corrección):
+  npm run test:run -- --reporter=verbose
+Resultado:
+  Test Files  11 passed (11)
+  Tests       167 passed (167)
+  Vitest      5.1.1
+
+Comando 2 (final, ejecución limpia):
+  npm run test:run
+Resultado:
+  RUN  v5.1.1
+  Test Files  11 passed (11)
+  Tests       167 passed (167)
+  Duration    1.97s (environment 94%, tests 2%, import 2%, transform 1%)
+
+Nota: npm test ejecuta Vitest en modo watch. Para una corrida única se usó
+npm run test:run.
+
+11. FUNCIONES O COMPORTAMIENTOS SIN PRUEBA UNITARIA
+--------------------------------------------------------------------------------
+- Funciones de interfaz/DOM: renderizado, alertas, modales, eventos, clases CSS,
+  focus, scroll, impresión y navegación. Requieren DOM y se excluyeron por
+  diseño.
+- ApiManager.obtener, publicar y publicarFormulario: son envoltorios de fetch.
+  Se probaron las funciones puras de URL y procesamiento de respuesta, no las
+  peticiones reales.
+- PosService.* y CajaService.*: envoltorios delgados de ApiManager; no contienen
+  lógica pura adicional.
+- Lógica interna de los servicios 2-7: no se probó el servicio original, sino
+  su versión extraída en <archivo>Validaciones.js. El servicio conserva su
+  copia local porque es un script clásico.
+- authService.js y recoveryService.js: sus manejadores DOM y fetch no se probaron
+  directamente; se probaron las validaciones puras que ahora importan.
+- registroService.js: no se extrajo ni se probó. Quedó fuera del alcance
+  acordado para 1_auth.
+- authValidaciones.js > filtrarCodigo: exportada pero no usada por el servicio;
+  no se agregó prueba.
+- Funciones de presentación que generan HTML (crearTarjeta, crearTarjetaPedido,
+  crearTarjetaEntrega, etc.): no se probaron unitariamente.
+- Módulo 7_reports: sus archivos JS están vacíos; no hay funciones que probar.
+
+12. PENDIENTES, RIESGOS Y RECOMENDACIONES
+--------------------------------------------------------------------------------
+a) IMPORTANTE: los módulos de validación nuevos y los existentes
+   authValidaciones.js / recoveryValidaciones.js están sin trackear en Git.
+   authService.js y recoveryService.js ahora los importan; si se despliega o
+   commitea solo los servicios, login y recuperación fallarán. Hay que agregar
+   los archivos de validación al commit.
+
+b) Los servicios de los módulos 2-7 conservan su lógica local. Si se cambia una
+   regla, hay que actualizar tanto el servicio como su archivo Validaciones.js
+   hasta que se haga la migración. La alternativa recomendada es convertir cada
+   módulo a ES modules, exportar sus funciones y actualizar los <script> de las
+   vistas PHP.
+
+c) 7_reports está vacío. No se puede probar ni analizar lógica inexistente.
+
+d) registroService.js sigue sin pruebas. Se recomienda crear
+   registroValidaciones.js con validarCorreo, filtrarTelefono, validarTelefono,
+   evaluarContrasena, validarConfirmacion y construirCargaUtil, y conectarlo
+   cuando se decida migrar 1_auth por completo a módulos.
+
+e) authValidaciones.js > filtrarCodigo no se usa. Conviene eliminarla o moverla
+   al módulo de recuperación para evitar código muerto.
+
+f) El entorno de Vitest sigue siendo jsdom, aunque las pruebas son puras. En la
+   corrida, el 94% del tiempo se fue en preparar el entorno. Se puede cambiar a
+   environment: 'node' para acelerar, si no se agregarán pruebas de DOM.
+
+g) Las validaciones de fecha/horario están duplicadas entre checkout y POS
+   presencial, con mensajes distintos. Conviene un módulo compartido si se
+   unifican las reglas.
+
+h) La versión extraída de POS presencial rechaza fechas inválidas; el servicio
+   original aún no. Si se conecta el módulo, se corrige ese caso.
+
+i) No hay pruebas de navegador ni E2E. Las pruebas unitarias no garantizan que
+   los event listeners, modales o peticiones funcionen en la interfaz real.
+
+j) No se modificaron .gitignore, Dockerfile, html/vendor, html/lapicitoTestE2026
+   ni opencode.md; ya estaban modificados o sin trackear antes de este trabajo.
+
+13. RESUMEN FINAL PARA EXPLICAR EL TRABAJO
+--------------------------------------------------------------------------------
+Se analizaron los módulos 2-7 y core/ApiManager.js. Se extrajeron 9 módulos de
+lógica pura con el patrón <archivo>Validaciones.js y se crearon 9 archivos de
+prueba con 144 pruebas nuevas. Sumadas a las 23 pruebas existentes de 1_auth,
+la suite queda en 167 pruebas, todas aprobadas con Vitest 5.1.1.
+
+También se corrigió el desajuste de 1_auth: authService.js y recoveryService.js
+ahora importan sus validadores y las vistas los cargan como módulos ES. Los
+servicios de 2-7 no se convirtieron a módulos para no romper la carga clásica y
+las variables globales; por eso sus validaciones se probaron como módulos
+extraídos equivalentes. Esa es la principal limitación y el siguiente paso
+recomendado: migrar esos servicios a ES modules si se quiere que usen
+directamente los archivos Validaciones.js.
+
+Resultado verificable:
+  cd html/proyecto-tienda
+  npm run test:run
+  -> 11 archivos aprobados, 167 pruebas aprobadas.
+
+================================================================================
+FIN DEL REPORTE
+================================================================================

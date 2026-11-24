@@ -416,7 +416,7 @@ unset($_SESSION['error_contrasena']);
     ></script>
 
     <!-- Servicio JS de recuperación -->
-    <script src="/proyecto-tienda/modules/1_auth/ui/recoveryService.js" defer></script>
+    <script type="module" src="/proyecto-tienda/modules/1_auth/ui/recoveryService.js"></script>
 
 </body>
 </html>

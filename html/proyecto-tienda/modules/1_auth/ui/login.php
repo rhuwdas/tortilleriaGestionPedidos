@@ -12,7 +12,7 @@
  *  - Zona de mensaje de error para credenciales inválidas
  *
  * Restricciones (AGENTS.md):
- *  - Sin JavaScript inline: toda la lógica JS está en authService.js (cargado con defer).
+ *  - Sin JavaScript inline: toda la lógica JS está en authService.js (cargado como módulo ES).
  *  - Bootstrap 5 + CSS personalizado.
  *  - Fuente principal Arial.
  */
@@ -217,7 +217,7 @@ if (!empty($_SESSION['id_usuario'])) {
     ></script>
 
     <!-- Servicio de autenticación del cliente (lógica JS del login) -->
-    <script src="/proyecto-tienda/modules/1_auth/ui/authService.js" defer></script>
+    <script type="module" src="/proyecto-tienda/modules/1_auth/ui/authService.js"></script>
 
 </body>
 </html>
