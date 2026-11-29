@@ -1,5 +1,5 @@
 <?php
-/** Confirma una entrega asignada al repartidor autenticado (HU10). */
+/** Confirma una entrega o reporta su no realización (HU10 y HU11). */
 
 if (session_status() === PHP_SESSION_NONE) {
 	session_start();
@@ -34,6 +34,35 @@ $datos = json_decode(file_get_contents('php://input'), true);
 $idPedido = filter_var($datos['id_pedido'] ?? null, FILTER_VALIDATE_INT);
 if (!$idPedido || $idPedido <= 0) {
 	responderConfirmacionEntrega(false, 'Identificador de pedido inválido.', 422);
+}
+
+$accion = $datos['accion'] ?? 'entregado';
+if (!in_array($accion, ['entregado', 'no_entregado'], true)) {
+	responderConfirmacionEntrega(false, 'La acción solicitada no es válida.', 422);
+}
+
+if ($accion === 'no_entregado') {
+	$motivoEntrada = $datos['motivo'] ?? '';
+	if (!is_string($motivoEntrada)) {
+		responderConfirmacionEntrega(false, 'El motivo debe ser texto.', 422);
+	}
+	$motivo = trim($motivoEntrada);
+	if (!in_array($motivo, LogisticsModel::MOTIVOS_NO_ENTREGA, true)) {
+		responderConfirmacionEntrega(false, 'Selecciona un motivo válido de la lista.', 422);
+	}
+
+	try {
+		$modeloLogistica = new LogisticsModel();
+		if (!$modeloLogistica->marcarEntregaNoRealizada((int)$idPedido, (int)$_SESSION['id_repartidor'], $motivo)) {
+			responderConfirmacionEntrega(false, 'La entrega no está asignada a tu ruta o ya fue confirmada.', 409);
+		}
+		responderConfirmacionEntrega(true, 'Entrega marcada como no realizada. El pedido fue cancelado.', 200, [
+			'motivo' => $motivo,
+		]);
+	} catch (Throwable $error) {
+		error_log('confirm_delivery.php no_entregado: ' . $error->getMessage());
+		responderConfirmacionEntrega(false, 'No fue posible reportar la no entrega.', 500);
+	}
 }
 
 $montoEntrada = $datos['monto_cobrado'] ?? 0;

@@ -15,6 +15,14 @@ class CobroEntregaInvalidoException extends InvalidArgumentException
 
 class LogisticsModel
 {
+	/** Motivos válidos para reportar una entrega no realizada. */
+	public const MOTIVOS_NO_ENTREGA = [
+		'Cliente ausente',
+		'Dirección incorrecta',
+		'Cliente rechazó el pedido',
+		'Zona de difícil acceso',
+	];
+
 	private PDO $conexionBaseDatos;
 
 	public function __construct()
@@ -201,5 +209,29 @@ class LogisticsModel
 			}
 			throw $error;
 		}
+	}
+
+	/**
+	 * Marca una entrega como no realizada (pedido cancelado) con su motivo.
+	 * El pedido deja de aparecer en la ruta del repartidor.
+	 */
+	public function marcarEntregaNoRealizada(int $idPedido, int $idRepartidor, string $motivo): bool
+	{
+		$sentencia = $this->conexionBaseDatos->prepare(
+			"UPDATE pedido
+				SET estado = 'Cancelado',
+					motivo_rechazo = :motivo,
+					fecha_cancelacion = NOW()
+			  WHERE id_pedido = :id_pedido
+				AND id_repartidor = :id_repartidor
+				AND tipo_entrega = 'Domicilio'
+				AND estado IN ('Pendiente', 'En Proceso', 'En Ruta')"
+		);
+		$sentencia->execute([
+			':motivo' => $motivo,
+			':id_pedido' => $idPedido,
+			':id_repartidor' => $idRepartidor,
+		]);
+		return $sentencia->rowCount() === 1;
 	}
 }

@@ -247,6 +247,127 @@ body {
 	font-weight: 700;
 }
 
+.acciones-entrega {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+.acciones-entrega .boton-confirmar-entrega { margin-top: 0; }
+
+.boton-no-entrega {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 14px;
+	border: 1px solid #b45309;
+	border-radius: 5px;
+	background: #fff;
+	color: #92400e;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.boton-no-entrega:hover { background: #fffbeb; }
+.boton-no-entrega:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.dialogo-no-entrega {
+	width: min(100% - 32px, 460px);
+	padding: 24px;
+	border: 1px solid var(--borde-ruta);
+	border-radius: 8px;
+	color: var(--tinta-ruta);
+}
+
+.dialogo-no-entrega::backdrop { background: rgb(20 30 25 / 55%); }
+
+.dialogo-no-entrega h2 {
+	margin: 0 0 12px;
+	font-size: 1.2rem;
+}
+
+.pedido-no-entrega {
+	margin: 0 0 16px;
+	padding: 8px 10px;
+	background: #f3f5f2;
+	border-radius: 5px;
+	color: #4a5a51;
+	font-weight: 700;
+}
+
+.etiqueta-no-entrega {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 0.86rem;
+	font-weight: 700;
+}
+
+.selector-no-entrega {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid #b9c6bd;
+	border-radius: 5px;
+	background: #fff;
+	color: var(--tinta-ruta);
+	font: inherit;
+}
+
+.selector-no-entrega:focus { outline: 2px solid #7aa88d; outline-offset: 1px; }
+
+.error-no-entrega {
+	margin: 10px 0 0;
+	color: #991b1b;
+	font-size: 0.84rem;
+	font-weight: 700;
+}
+
+.acciones-no-entrega {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 20px;
+}
+
+.boton-secundario-no-entrega,
+.boton-confirmar-no-entrega {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 14px;
+	border-radius: 5px;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.boton-secundario-no-entrega {
+	border: 1px solid #b9c6bd;
+	background: #fff;
+	color: #4a5a51;
+}
+
+.boton-secundario-no-entrega:hover { background: #f3f5f2; }
+
+.boton-confirmar-no-entrega {
+	border: 0;
+	background: var(--terracota-ruta);
+	color: #fff;
+}
+
+.boton-confirmar-no-entrega:hover { background: #8b3f29; }
+
+.boton-confirmar-no-entrega:disabled,
+.boton-secundario-no-entrega:disabled { opacity: 0.65; cursor: not-allowed; }
+
 .d-none { display: none !important; }
 
 @media (max-width: 560px) {
@@ -256,4 +377,5 @@ body {
 	.encabezado-entrega { flex-direction: column; }
 	.hora-entrega { text-align: left; }
 	.boton-mapa { flex: 1; }
+	.acciones-entrega { grid-template-columns: 1fr; }
 }
