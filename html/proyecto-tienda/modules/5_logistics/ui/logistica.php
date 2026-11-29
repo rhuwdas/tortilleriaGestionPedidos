@@ -64,5 +64,27 @@ $nombreRepartidor = htmlspecialchars(
 			<p class="cargando-ruta">Cargando entregas…</p>
 		</section>
 	</main>
+
+	<dialog id="dialogo-no-entrega" class="dialogo-no-entrega" aria-labelledby="titulo-no-entrega">
+		<form id="formulario-no-entrega" novalidate>
+			<h2 id="titulo-no-entrega">Reportar entrega no realizada</h2>
+			<p id="pedido-no-entrega" class="pedido-no-entrega"></p>
+			<label for="motivo-no-entrega" class="etiqueta-no-entrega">Motivo de la no entrega</label>
+			<select id="motivo-no-entrega" class="selector-no-entrega" required>
+				<option value="">Selecciona un motivo</option>
+				<option value="Cliente ausente">Cliente ausente</option>
+				<option value="Dirección incorrecta">Dirección incorrecta</option>
+				<option value="Cliente rechazó el pedido">Cliente rechazó el pedido</option>
+				<option value="Zona de difícil acceso">Zona de difícil acceso</option>
+			</select>
+			<p id="error-no-entrega" class="error-no-entrega d-none" role="alert" aria-live="polite"></p>
+			<div class="acciones-no-entrega">
+				<button type="button" id="cancelar-no-entrega" class="boton-secundario-no-entrega">Cancelar</button>
+				<button type="submit" class="boton-confirmar-no-entrega">
+					<i class="bi bi-x-circle" aria-hidden="true"></i> Confirmar no entrega
+				</button>
+			</div>
+		</form>
+	</dialog>
 </body>
 </html>
