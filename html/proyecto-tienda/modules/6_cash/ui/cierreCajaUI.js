@@ -24,6 +24,9 @@
 	const errorCierre = document.getElementById('error-cierre');
 	const resultadoDiferencia = document.getElementById('resultado-diferencia');
 	const observacionesCierre = document.getElementById('observaciones-cierre');
+	const etiquetaObservaciones = document.getElementById('etiqueta-observaciones');
+	const marcaObservaciones = document.getElementById('marca-observaciones');
+	const errorJustificacion = document.getElementById('error-justificacion');
 	const botonCerrar = document.getElementById('boton-cerrar-caja');
 
 	const cierreFinal = document.getElementById('cierre-final');
@@ -74,23 +77,31 @@
 			|| contadoNum < 0
 			|| entradaVacia
 		) {
-			return { valido: false, diferencia: 0, tipo: 'invalido', mensaje: '' };
+			return { valido: false, diferencia: 0, tipo: 'invalido', mensaje: '', requiereJustificacion: false };
 		}
 
 		const diferencia = Math.round((contadoNum - montoEsperadoNum) * 100) / 100;
 		if (Math.abs(diferencia) < 0.005) {
-			return { valido: true, diferencia: 0, tipo: 'cuadrada', mensaje: 'La caja está cuadrada.' };
+			return { valido: true, diferencia: 0, tipo: 'cuadrada', mensaje: 'La caja está cuadrada.', requiereJustificacion: false };
 		}
 		if (diferencia > 0) {
-			return { valido: true, diferencia, tipo: 'sobrante', mensaje: `Sobrante de ${moneda(diferencia)}.` };
+			return { valido: true, diferencia, tipo: 'sobrante', mensaje: `Sobrante de ${moneda(diferencia)}.`, requiereJustificacion: true };
 		}
-		return { valido: true, diferencia, tipo: 'faltante', mensaje: `Faltante de ${moneda(Math.abs(diferencia))}.` };
+		return { valido: true, diferencia, tipo: 'faltante', mensaje: `Faltante de ${moneda(Math.abs(diferencia))}.`, requiereJustificacion: true };
 	};
 
 	const pintarDiferencia = (resultado) => {
 		const etiqueta = resultadoDiferencia.querySelector('span');
 		const valor = resultadoDiferencia.querySelector('strong');
 		resultadoDiferencia.classList.remove('cuadrada', 'sobrante', 'faltante');
+
+		const requiereJustificacion = resultado.valido && resultado.requiereJustificacion;
+		etiquetaObservaciones.textContent = requiereJustificacion ? 'Justificación del descuadre' : 'Observaciones';
+		marcaObservaciones.textContent = requiereJustificacion ? '(obligatoria)' : '(opcional)';
+		marcaObservaciones.className = requiereJustificacion ? 'texto-obligatorio' : 'texto-opcional';
+		observacionesCierre.placeholder = requiereJustificacion
+			? 'Describe el motivo del sobrante o faltante'
+			: 'Notas generales del turno';
 
 		if (!resultado.valido) {
 			etiqueta.textContent = 'Diferencia';
@@ -111,6 +122,8 @@
 
 	const actualizarDiferencia = () => {
 		if (!cajaActual) return;
+		limpiarError(errorCierre);
+		limpiarError(errorJustificacion);
 		pintarDiferencia(calcularDiferencia(cajaActual.corte.monto_esperado, efectivoContado.value));
 	};
 
@@ -130,6 +143,7 @@
 		efectivoContado.value = '';
 		observacionesCierre.value = '';
 		limpiarError(errorCierre);
+		limpiarError(errorJustificacion);
 		pintarDiferencia(calcularDiferencia(caja.corte.monto_esperado, ''));
 	};
 
@@ -169,7 +183,9 @@
 		estadoTurno.textContent = 'Sin turno abierto';
 		estadoTurno.className = 'estado-turno';
 		montoInicial.value = '';
+		observacionesCierre.value = '';
 		limpiarError(errorApertura);
+		limpiarError(errorJustificacion);
 	};
 
 	const cargarResumen = async () => {
@@ -221,12 +237,20 @@
 			return;
 		}
 
+		const justificacion = observacionesCierre.value.trim();
+		if (resultado.requiereJustificacion && justificacion === '') {
+			mostrarError(errorJustificacion, 'Ingresa una justificación para el descuadre de caja.');
+			observacionesCierre.focus();
+			return;
+		}
+
 		limpiarError(errorCierre);
+		limpiarError(errorJustificacion);
 		botonCerrar.disabled = true;
 		try {
 			const respuesta = await CierreCajaService.cerrarCaja(
 				Number(valor),
-				observacionesCierre.value.trim() || null
+				justificacion || null
 			);
 			pintarCerrada(respuesta.caja);
 			mostrarAlerta(respuesta.mensaje, 'success');
@@ -238,5 +262,6 @@
 	});
 
 	efectivoContado.addEventListener('input', actualizarDiferencia);
+	observacionesCierre.addEventListener('input', () => limpiarError(errorJustificacion));
 	cargarResumen();
 })();

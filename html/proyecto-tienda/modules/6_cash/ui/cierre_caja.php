@@ -153,7 +153,8 @@ $rolUsuario = htmlspecialchars($_SESSION['rol'], ENT_QUOTES, 'UTF-8');
 
 					<div>
 						<label for="observaciones-cierre" class="form-label">
-							Observaciones <span class="texto-opcional">(opcional)</span>
+							<span id="etiqueta-observaciones">Observaciones</span>
+							<span id="marca-observaciones" class="texto-opcional">(opcional)</span>
 						</label>
 						<textarea
 							id="observaciones-cierre"
@@ -162,6 +163,7 @@ $rolUsuario = htmlspecialchars($_SESSION['rol'], ENT_QUOTES, 'UTF-8');
 							maxlength="500"
 							placeholder="Notas generales del turno"
 						></textarea>
+						<p id="error-justificacion" class="error-campo d-none" role="alert" aria-live="polite"></p>
 					</div>
 
 					<button type="submit" id="boton-cerrar-caja" class="btn boton-primario-caja">

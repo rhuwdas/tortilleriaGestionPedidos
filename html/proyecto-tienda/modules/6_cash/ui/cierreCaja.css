@@ -217,6 +217,7 @@ body {
 .resultado-diferencia.faltante { background: #fee2e2; color: #991b1b; }
 
 .texto-opcional { color: #7a8780; font-weight: 400; }
+.texto-obligatorio { color: #b91c1c; font-weight: 700; }
 
 .justificacion-final {
 	margin: 14px 0 0;

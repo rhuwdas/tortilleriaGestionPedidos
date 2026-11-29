@@ -35,6 +35,11 @@ class MontoCajaInvalidoException extends InvalidArgumentException
 {
 }
 
+/** El descuadre de caja requiere una justificación obligatoria. */
+class JustificacionDescuadreException extends InvalidArgumentException
+{
+}
+
 class CashModel
 {
 	private PDO $conexionBaseDatos;
@@ -320,6 +325,9 @@ class CashModel
 
 			$corte = $this->calcularResumenCorte($this->normalizarCorte($filaCorte));
 			$diferencia = round($efectivoContado - $corte['monto_esperado'], 2);
+			if (abs($diferencia) >= 0.005 && $justificacion === null) {
+				throw new JustificacionDescuadreException('Ingresa una justificación para el descuadre de caja.');
+			}
 
 			$sentenciaActualizar = $this->conexionBaseDatos->prepare(
 				"UPDATE corte_caja

@@ -80,7 +80,7 @@ try {
 	]);
 } catch (CorteCajaAbiertoException | CorteCajaNoAbiertoException $error) {
 	responderCorteCaja(false, $error->getMessage(), [], 409);
-} catch (MontoCajaInvalidoException $error) {
+} catch (MontoCajaInvalidoException | JustificacionDescuadreException $error) {
 	responderCorteCaja(false, $error->getMessage(), [], 422);
 } catch (Throwable $error) {
 	error_log('close_cash_register.php: ' . $error->getMessage());
