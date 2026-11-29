@@ -223,6 +223,42 @@ class CashModel
 	}
 
 	/**
+	 * Devuelve un turno cerrado del empleado; si no se indica folio, el más reciente.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function obtenerCorteCerrado(int $idEmpleado, ?int $idCorte = null): ?array
+	{
+		$sql = "SELECT cc.id_corte, cc.id_empleado, cc.fecha_apertura, cc.monto_inicial,
+					   cc.fecha_cierre, cc.efectivo_contado, cc.ventas_mostrador,
+					   cc.cobros_repartidor, cc.monto_esperado, cc.diferencia,
+					   cc.justificacion, cc.estado,
+					   CONCAT(e.nombre, ' ', e.apellidos) AS cajero
+				  FROM corte_caja cc
+				  INNER JOIN empleado e ON e.id_empleado = cc.id_empleado
+				 WHERE cc.id_empleado = :id_empleado
+				   AND cc.estado = 'Cerrada'";
+		$parametros = [':id_empleado' => $idEmpleado];
+
+		if ($idCorte !== null && $idCorte > 0) {
+			$sql .= ' AND cc.id_corte = :id_corte';
+			$parametros[':id_corte'] = $idCorte;
+		}
+
+		$sql .= ' ORDER BY cc.id_corte DESC LIMIT 1';
+		$sentencia = $this->conexionBaseDatos->prepare($sql);
+		$sentencia->execute($parametros);
+		$corte = $sentencia->fetch(PDO::FETCH_ASSOC);
+		if ($corte === false) {
+			return null;
+		}
+
+		$corte = $this->normalizarCorte($corte);
+		$corte['total_ventas'] = round($corte['ventas_mostrador'] + $corte['cobros_repartidor'], 2);
+		return $corte;
+	}
+
+	/**
 	 * Abre un turno de caja con el monto inicial indicado.
 	 *
 	 * @return array{abierta: bool, corte: array<string, mixed>|null}

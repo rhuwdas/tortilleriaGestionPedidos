@@ -20,4 +20,8 @@ const CierreCajaService = {
 			justificacion,
 		});
 	},
+
+	obtenerUrlReporte(idCorte) {
+		return `/proyecto-tienda/modules/6_cash/api/export_cash_report.php?id_corte=${encodeURIComponent(idCorte)}`;
+	},
 };

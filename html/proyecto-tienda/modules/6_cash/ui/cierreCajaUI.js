@@ -38,6 +38,7 @@
 	const finalEfectivoContado = document.getElementById('final-efectivo-contado');
 	const mensajeDiferenciaFinal = document.getElementById('mensaje-diferencia-final');
 	const justificacionFinal = document.getElementById('justificacion-final');
+	const botonReportePdf = document.getElementById('boton-reporte-pdf');
 
 	let cajaActual = null;
 
@@ -166,6 +167,9 @@
 		mensajeDiferenciaFinal.className = `resultado-diferencia ${resultado.tipo}`;
 		mensajeDiferenciaFinal.textContent = resultado.mensaje;
 
+		botonReportePdf.href = CierreCajaService.obtenerUrlReporte(caja.corte.id_corte);
+		botonReportePdf.classList.remove('d-none');
+
 		if (caja.corte.justificacion) {
 			justificacionFinal.textContent = `Justificación: ${caja.corte.justificacion}`;
 			justificacionFinal.classList.remove('d-none');
@@ -184,6 +188,7 @@
 		estadoTurno.className = 'estado-turno';
 		montoInicial.value = '';
 		observacionesCierre.value = '';
+		botonReportePdf.href = '#';
 		limpiarError(errorApertura);
 		limpiarError(errorJustificacion);
 	};

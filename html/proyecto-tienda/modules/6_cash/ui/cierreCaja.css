@@ -228,6 +228,17 @@ body {
 	font-size: 0.9rem;
 }
 
+.acciones-cierre {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-top: 20px;
+}
+
+.acciones-cierre .boton-primario-caja { margin-top: 0; text-decoration: none; }
+.acciones-cierre .texto-ayuda { margin: 0; }
+
 @media (max-width: 600px) {
 	.contenido-cierre { padding: 24px 14px 40px; }
 	.encabezado-caja { align-items: start; flex-direction: column; }

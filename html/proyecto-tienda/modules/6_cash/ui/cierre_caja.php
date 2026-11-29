@@ -211,6 +211,13 @@ $rolUsuario = htmlspecialchars($_SESSION['rol'], ENT_QUOTES, 'UTF-8');
 
 			<p id="mensaje-diferencia-final" class="resultado-diferencia"></p>
 			<p id="justificacion-final" class="justificacion-final d-none"></p>
+
+			<div class="acciones-cierre">
+				<a id="boton-reporte-pdf" class="btn boton-primario-caja" href="#">
+					<i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Descargar reporte PDF
+				</a>
+				<p class="texto-ayuda">Incluye ventas, monto esperado, diferencia y justificación.</p>
+			</div>
 		</section>
 	</main>
 </body>
