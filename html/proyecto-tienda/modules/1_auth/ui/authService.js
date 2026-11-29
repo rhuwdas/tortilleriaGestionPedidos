@@ -10,12 +10,14 @@
  *
  * Restricciones (AGENTS.md):
  *  - Vanilla JavaScript, sin frameworks.
- *  - Sin inline JS: este archivo se carga desde login.php con el atributo defer.
+ *  - Sin inline JS: este archivo se carga desde login.php como módulo ES.
  *  - Las peticiones HTTP se realizan mediante la Fetch API nativa.
  */
 
+import { verificarCampos as camposCompletos } from './authValidaciones.js';
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Referencias al DOM (disponibles porque el script se carga con defer)
+// Referencias al DOM (disponibles porque el módulo se ejecuta tras el parseo)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** @type {HTMLFormElement} Formulario de inicio de sesión */
@@ -61,10 +63,7 @@ const botonSpinner = document.getElementById('boton-spinner');
  * @returns {void}
  */
 const verificarCampos = () => {
-    const correoLleno    = campoCorreo.value.trim().length > 0;
-    const contrasenaLlena = campoContrasena.value.length > 0;
-
-    const habilitarBoton = correoLleno && contrasenaLlena;
+    const habilitarBoton = camposCompletos(campoCorreo.value, campoContrasena.value);
 
     botonIngresar.disabled = !habilitarBoton;
     botonIngresar.setAttribute('aria-disabled', String(!habilitarBoton));
@@ -234,3 +233,4 @@ formularioLogin.addEventListener('submit', enviarFormulario);
 // Ocultar el error cuando el usuario empiece a corregir los campos
 campoCorreo.addEventListener('input', ocultarError);
 campoContrasena.addEventListener('input', ocultarError);
+

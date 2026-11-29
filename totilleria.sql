@@ -254,6 +254,7 @@ CREATE TABLE `pedido` (
   `id_direccion` int DEFAULT NULL,
   `motivo_rechazo` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `fecha_aceptacion` datetime DEFAULT NULL,
+  `fecha_entrega` datetime DEFAULT NULL,
   `fecha_cancelacion` datetime DEFAULT NULL,
   `id_empleado_atiende` int DEFAULT NULL,
   `canal` enum('Web','Mostrador','Teléfono') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Web',
@@ -393,6 +394,7 @@ INSERT INTO `recuperacion_password` (`id_recuperacion`, `email`, `codigo`, `expi
 
 CREATE TABLE `repartidor` (
   `id_repartidor` int NOT NULL,
+  `id_empleado` int DEFAULT NULL,
   `nombre` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `apellidos` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `telefono` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -426,7 +428,8 @@ CREATE TABLE `rol` (
 INSERT INTO `rol` (`id_rol`, `rol`) VALUES
 (1, 'Administrador'),
 (2, 'Vendedor'),
-(3, 'Cajero');
+(3, 'Cajero'),
+(4, 'Repartidor');
 
 -- --------------------------------------------------------
 
@@ -545,6 +548,24 @@ CREATE TABLE `vista_recuperacion_password` (
 ,`usado` tinyint(1)
 );
 
+-- --------------------------------------------------------
+
+--
+-- Estructura Stand-in para la vista `vista_usuarios_general`
+-- (Véase abajo para la vista actual)
+--
+
+CREATE TABLE `vista_usuarios_general` (
+`activo` tinyint(1)
+,`email` varchar(120)
+,`id_usuario` int
+,`nombre_completo` varchar(201)
+,`password_hash` varchar(255)
+,`rol` varchar(50)
+,`tipo_usuario` varchar(8)
+,`usuario` varchar(50)
+);
+
 --
 -- Índices para tablas volcadas
 --
@@ -643,7 +664,8 @@ ALTER TABLE `recuperacion_password`
 -- Indices de la tabla `repartidor`
 --
 ALTER TABLE `repartidor`
-  ADD PRIMARY KEY (`id_repartidor`);
+  ADD PRIMARY KEY (`id_repartidor`),
+  ADD UNIQUE KEY `uq_repartidor_empleado` (`id_empleado`);
 
 --
 -- Indices de la tabla `rol`
@@ -739,7 +761,7 @@ ALTER TABLE `repartidor`
 -- AUTO_INCREMENT de la tabla `rol`
 --
 ALTER TABLE `rol`
-  MODIFY `id_rol` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_rol` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `venta`
@@ -792,6 +814,15 @@ DROP TABLE IF EXISTS `vista_recuperacion_password`;
 
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_recuperacion_password`  AS SELECT `rp`.`id_recuperacion` AS `id_recuperacion`, `rp`.`email` AS `email`, `rp`.`codigo` AS `codigo`, `rp`.`expira_en` AS `expira_en`, `rp`.`usado` AS `usado`, `rp`.`creado_en` AS `creado_en`, (case when (`rp`.`usado` = 1) then 'Usado' when (`rp`.`expira_en` < now()) then 'Expirado' else 'Vigente' end) AS `estado_codigo`, timestampdiff(MINUTE,now(),`rp`.`expira_en`) AS `minutos_restantes`, (select `e`.`id_empleado` from `empleado` `e` where (`e`.`email` = `rp`.`email`) limit 1) AS `id_empleado`, (select `c`.`id_cliente` from `cliente` `c` where (`c`.`email` = `rp`.`email`) limit 1) AS `id_cliente`, (case when exists(select 1 from `empleado` `e` where (`e`.`email` = `rp`.`email`)) then 'Empleado' when exists(select 1 from `cliente` `c` where (`c`.`email` = `rp`.`email`)) then 'Cliente' else 'No registrado' end) AS `tipo_usuario` FROM `recuperacion_password` AS `rp` ;
 
+-- --------------------------------------------------------
+
+--
+-- Estructura para la vista `vista_usuarios_general`
+--
+DROP TABLE IF EXISTS `vista_usuarios_general`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_usuarios_general`  AS SELECT 'Cliente' AS `tipo_usuario`, `c`.`id_cliente` AS `id_usuario`, concat(`c`.`nombre`,' ',`c`.`apellidos`) AS `nombre_completo`, `c`.`usuario` AS `usuario`, `c`.`email` AS `email`, `c`.`password_hash` AS `password_hash`, `c`.`activo` AS `activo`, NULL AS `rol` FROM `cliente` AS `c` WHERE (`c`.`usuario` IS NOT NULL OR `c`.`email` IS NOT NULL) UNION ALL SELECT 'Empleado' AS `tipo_usuario`, `e`.`id_empleado` AS `id_usuario`, concat(`e`.`nombre`,' ',`e`.`apellidos`) AS `nombre_completo`, `e`.`usuario` AS `usuario`, `e`.`email` AS `email`, `e`.`password_hash` AS `password_hash`, `e`.`activo` AS `activo`, `r`.`rol` AS `rol` FROM (`empleado` `e` JOIN `rol` `r` ON((`e`.`id_rol` = `r`.`id_rol`))) ;
+
 --
 -- Restricciones para tablas volcadas
 --
@@ -843,6 +874,10 @@ ALTER TABLE `pedido`
   ADD CONSTRAINT `fk_pedido_direccion` FOREIGN KEY (`id_direccion`) REFERENCES `direccion` (`id_direccion`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_pedido_empleado` FOREIGN KEY (`id_empleado`) REFERENCES `empleado` (`id_empleado`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_pedido_repartidor` FOREIGN KEY (`id_repartidor`) REFERENCES `repartidor` (`id_repartidor`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Filtros para la tabla `repartidor`
+ALTER TABLE `repartidor`
+  ADD CONSTRAINT `fk_repartidor_empleado` FOREIGN KEY (`id_empleado`) REFERENCES `empleado` (`id_empleado`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `producto_materiaprima`

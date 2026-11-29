@@ -13,8 +13,18 @@
  *
  * Restricciones (AGENTS.md):
  *  - Vanilla JavaScript, sin frameworks ni bibliotecas externas.
- *  - Sin JS inline: cargado desde recuperar.php con defer.
+ *  - Sin JS inline: cargado desde recuperar.php como módulo ES.
  */
+
+import {
+    verificarCorreo as esCorreoValido,
+    filtrarCodigo as filtrarSoloDigitos,
+    verificarCodigo as esCodigoValido,
+    verificarLongitud as cumpleLongitudMinima,
+    verificarMayuscula as tieneMayuscula,
+    verificarNumero as tieneNumero,
+    verificarCoincidencia as contrasenasCoinciden,
+} from './recoveryValidaciones.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PASO 1 / 3 — Formulario de solicitud de correo
@@ -28,7 +38,7 @@ if (campoCorreoRecuperacion && botonEnviarCodigo) {
      * Habilita el botón "Enviar código" solo cuando el campo correo tiene contenido.
      */
     const verificarCorreo = () => {
-        const lleno = campoCorreoRecuperacion.value.trim().length > 0;
+        const lleno = esCorreoValido(campoCorreoRecuperacion.value);
         botonEnviarCodigo.disabled = !lleno;
         botonEnviarCodigo.setAttribute('aria-disabled', String(!lleno));
     };
@@ -52,9 +62,9 @@ if (campoCodigo && botonVerificar) {
      */
     const verificarCodigo = () => {
         // Eliminar cualquier carácter no numérico
-        campoCodigo.value = campoCodigo.value.replace(/\D/g, '');
+        campoCodigo.value = filtrarSoloDigitos(campoCodigo.value);
 
-        const codigoCompleto = campoCodigo.value.length === 6;
+        const codigoCompleto = esCodigoValido(campoCodigo.value);
         botonVerificar.disabled = !codigoCompleto;
         botonVerificar.setAttribute('aria-disabled', String(!codigoCompleto));
     };
@@ -108,10 +118,10 @@ if (campoNuevaContrasena && botonGuardarContrasena) {
         const confirmado = campoConfirmarContrasena ? campoConfirmarContrasena.value : '';
 
         // Validar cada requisito
-        const cumpleLongitud  = valor.length >= 8;
-        const cumpleMayuscula = /[A-Z]/.test(valor);
-        const cumpleNumero    = /[0-9]/.test(valor);
-        const coincide        = valor === confirmado && confirmado.length > 0;
+        const cumpleLongitud  = cumpleLongitudMinima(valor);
+        const cumpleMayuscula = tieneMayuscula(valor);
+        const cumpleNumero    = tieneNumero(valor);
+        const coincide        = contrasenasCoinciden(valor, confirmado);
 
         // Actualizar indicadores visuales
         actualizarRequisito(reqLongitud,  cumpleLongitud);

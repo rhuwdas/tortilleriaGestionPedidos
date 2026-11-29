@@ -12,7 +12,7 @@
  *  - Zona de mensaje de error para credenciales inválidas
  *
  * Restricciones (AGENTS.md):
- *  - Sin JavaScript inline: toda la lógica JS está en authService.js (cargado con defer).
+ *  - Sin JavaScript inline: toda la lógica JS está en authService.js (cargado como módulo ES).
  *  - Bootstrap 5 + CSS personalizado.
  *  - Fuente principal Arial.
  */
@@ -22,7 +22,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!empty($_SESSION['id_usuario'])) {
-    header('Location: /proyecto-tienda/?ruta=/dashboard');
+    $rolSesion = strtolower(trim((string)($_SESSION['rol'] ?? '')));
+    $rutaInicio = match ($rolSesion) {
+        'cliente'              => '/catalogo',
+        'vendedor', 'cajero'   => '/pos',
+        'repartidor'           => '/logistica',
+        default                => '/dashboard',
+    };
+
+    header('Location: /proyecto-tienda/?ruta=' . $rutaInicio);
     exit;
 }
 ?>
@@ -105,19 +113,20 @@ if (!empty($_SESSION['id_usuario'])) {
                         Usuario / Correo electrónico
                     </label>
                     <input
-                        type="email"
+                        type="text"
                         id="campo-correo"
                         name="correo"
                         class="form-control"
-                        placeholder="usuario@correo.com"
+                        placeholder="usuario@correo.com o tu usuario"
                         maxlength="150"
                         required
                         aria-required="true"
                         aria-describedby="error-correo"
+                        autocomplete="username"
                     >
                     <!-- Mensaje de validación para correo vacío -->
                     <div id="error-correo" class="invalid-feedback">
-                        El correo electrónico es obligatorio.
+                        El usuario o correo electrónico es obligatorio.
                     </div>
                 </div>
 
@@ -208,7 +217,7 @@ if (!empty($_SESSION['id_usuario'])) {
     ></script>
 
     <!-- Servicio de autenticación del cliente (lógica JS del login) -->
-    <script src="/proyecto-tienda/modules/1_auth/ui/authService.js" defer></script>
+    <script type="module" src="/proyecto-tienda/modules/1_auth/ui/authService.js"></script>
 
 </body>
 </html>

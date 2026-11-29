@@ -11,8 +11,8 @@
 .env.*.local
 *.env
 
-# --- Dependencias de PHP (si se usara Composer en el futuro) ---
-/vendor/
+# --- Dependencias de PHP (Composer / PHPUnit) ---
+vendor/
 
 # --- Volúmenes y datos locales de Docker ---
 # Los datos de la BD se almacenan en un volumen Docker, no en Git
@@ -45,14 +45,37 @@ Desktop.ini
 /tmp/
 /temp/
 
+
+
+
 # --- Caché de PHP y archivos compilados ---
 *.cache
 /cache/
 
+# Dependencias de Node / pruebas JS
+node_modules/
+
+#Test
+UnitTest/
+package-lock.json
+package.json
+vitest.config.js
+
+#Pruebas unitarias back-end
+Test/
+/html/tests/
+.phpunit.result.cache
+composer.json
+composer.lock
+phpunit.xml
 # --- Archivos de configuración local sobreescritos ---
 config.local.php
 config.local.js
 
+# --- Credenciales locales de prueba (no versionar) ---
+credenciales_prueba.txt
+
 # --- Documentación interna y directivas de agentes ---
 /html/docs/
 /html/agents.md
+/html/lapicitoTestE2026/
