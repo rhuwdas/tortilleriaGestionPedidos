@@ -124,6 +124,10 @@ const ApiManager = (() => {
             // con el boundary correcto para multipart/form-data
             const respuesta = await fetch(url, {
                 method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
                 credentials: 'same-origin',
                 body: formulario,
             });

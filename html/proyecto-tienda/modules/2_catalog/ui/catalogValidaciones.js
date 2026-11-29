@@ -41,17 +41,17 @@ export function normalizarTextoBusqueda(valor) {
     return String(valor ?? '').trim().toLowerCase();
 }
 
-/**
- * Filtra productos por texto, unidad y disponibilidad.
- * Reproduce la lógica de Catalogo.filtrarYRenderizar().
- *
- * @param {Array} productos Lista completa de productos.
- * @param {Object} [criterios] Criterios de filtrado.
- * @param {string} [criterios.busqueda] Texto a buscar en el nombre.
- * @param {string} [criterios.unidad] Unidad exacta a filtrar.
- * @param {boolean} [criterios.soloDisponible] Si solo se muestran disponibles.
- * @returns {Array} Productos que cumplen todos los criterios.
- */
+    /**
+     * Filtra productos por texto, unidad y disponibilidad.
+     * Reproduce la lógica de Catalogo.filtrarYRenderizar().
+     *
+     * @param {Array} productos Lista completa de productos.
+     * @param {Object} [criterios] Criterios de filtrado.
+     * @param {string} [criterios.busqueda] Texto a buscar en el nombre.
+     * @param {string} [criterios.unidad] Unidad exacta a filtrar.
+     * @param {boolean} [criterios.soloDisponible] Si solo se muestran disponibles.
+     * @returns {Array} Productos que cumplen todos los criterios.
+     */
 export function filtrarProductos(productos = [], criterios = {}) {
     const {
         busqueda = '',

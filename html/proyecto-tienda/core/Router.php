@@ -45,6 +45,8 @@ class Router
         '/caja'       => 'modules/6_cash/ui/caja.php',
         '/cierre-caja' => 'modules/6_cash/ui/cierre_caja.php',
         '/reportes'   => 'modules/7_reports/ui/reportes.php',
+        '/admin-catalogo' => 'modules/2_catalog/ui/admin_catalogo.php',
+        '/admin-usuarios' => 'modules/1_auth/ui/admin_usuarios.php',
     ];
 
     /**
@@ -60,6 +62,8 @@ class Router
         '/caja'        => ['vendedor', 'cajero'],
         '/cierre-caja' => ['vendedor', 'cajero'],
         '/logistica'   => ['repartidor'],
+        '/admin-catalogo' => ['administrador'],
+        '/admin-usuarios' => ['administrador'],
     ];
 
     /**
