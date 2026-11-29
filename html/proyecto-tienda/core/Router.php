@@ -43,6 +43,7 @@ class Router
         '/pos'        => 'modules/4_pos/ui/pos.php',
         '/logistica'  => 'modules/5_logistics/ui/logistica.php',
         '/caja'       => 'modules/6_cash/ui/caja.php',
+        '/cierre-caja' => 'modules/6_cash/ui/cierre_caja.php',
         '/reportes'   => 'modules/7_reports/ui/reportes.php',
     ];
 
@@ -57,6 +58,7 @@ class Router
         '/mis-pedidos' => ['cliente'],
         '/pos'         => ['vendedor', 'cajero'],
         '/caja'        => ['vendedor', 'cajero'],
+        '/cierre-caja' => ['vendedor', 'cajero'],
         '/logistica'   => ['repartidor'],
     ];
 
