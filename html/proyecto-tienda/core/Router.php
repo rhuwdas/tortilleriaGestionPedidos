@@ -64,6 +64,7 @@ class Router
         '/logistica'   => ['repartidor'],
         '/admin-catalogo' => ['administrador'],
         '/admin-usuarios' => ['administrador'],
+        '/reportes'       => ['administrador'],
     ];
 
     /**
