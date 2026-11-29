@@ -60,7 +60,7 @@ const MENSAJE_CREDENCIALES_INVALIDAS = 'Correo o contraseña incorrectos.';
 /** Rutas de redirección por rol (HU1 — tarea 1.5).
  *  Los valores deben coincidir exactamente con la columna 'rol' de la tabla rol. */
 const RUTAS_POR_ROL = [
-    'Administrador' => '/proyecto-tienda/?ruta=/dashboard',
+    'Administrador' => '/proyecto-tienda/?ruta=/admin-catalogo',
     'Vendedor'      => '/proyecto-tienda/?ruta=/pos',
     'Cajero'        => '/proyecto-tienda/?ruta=/pos',
     'Repartidor'    => '/proyecto-tienda/?ruta=/logistica',

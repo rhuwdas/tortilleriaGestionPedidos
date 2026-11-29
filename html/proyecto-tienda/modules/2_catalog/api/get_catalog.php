@@ -91,10 +91,9 @@ if (!empty($_GET['categoria'])) {
     $filtros['categoria'] = trim($_GET['categoria']);
 }
 
-// Filtro de disponibilidad — solo aceptar '1' como verdadero
-if (isset($_GET['soloDisponible']) && $_GET['soloDisponible'] === '1') {
-    $filtros['soloDisponible'] = true;
-}
+// Filtro de disponibilidad — el catálogo público web oculta productos desactivados (HU13).
+// Solo devuelve inactivos si se solicita explícitamente soloDisponible=0.
+$filtros['soloDisponible'] = !isset($_GET['soloDisponible']) || $_GET['soloDisponible'] !== '0';
 
 // Filtro de búsqueda libre — cadena de texto
 if (!empty($_GET['busqueda'])) {

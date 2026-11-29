@@ -74,6 +74,8 @@ const Catalogo = (() => {
             ? `<span class="tarjeta-categoria">por ${producto.unidad}</span>`
             : '';
 
+        const imagenSrc = producto.imagen_url || IMAGEN_PLACEHOLDER;
+
         return `
         <article
             class="tarjeta-producto${claseAgotado}"
@@ -82,13 +84,14 @@ const Catalogo = (() => {
             data-nombre="${producto.nombre}"
             data-precio="${producto.precio_kilo}"
             data-unidad="${producto.unidad ?? ''}"
+            data-imagen="${imagenSrc}"
             data-disponible="${producto.disponible}"
             tabindex="0"
             aria-label="Producto: ${producto.nombre}"
         >
             <div class="tarjeta-imagen-wrapper">
                 <img
-                    src="${IMAGEN_PLACEHOLDER}"
+                    src="${imagenSrc}"
                     alt="Imagen de ${producto.nombre}"
                     class="tarjeta-imagen"
                     loading="lazy"
@@ -164,13 +167,13 @@ const Catalogo = (() => {
      */
     const manejarClicTarjeta = (evento) => {
         const tarjeta = evento.currentTarget;
-        const { nombre, precio, unidad, disponible } = tarjeta.dataset;
+        const { nombre, precio, unidad, imagen, disponible } = tarjeta.dataset;
 
         if (modalNombre)  modalNombre.textContent  = nombre;
         if (modalUnidad)  modalUnidad.textContent  = unidad ? `Venta por ${unidad}` : '';
         if (modalPrecio)  modalPrecio.textContent  = formatearPrecio(precio);
         if (modalImagen) {
-            modalImagen.src = IMAGEN_PLACEHOLDER;
+            modalImagen.src = imagen || IMAGEN_PLACEHOLDER;
             modalImagen.alt = `Imagen de ${nombre}`;
         }
 
