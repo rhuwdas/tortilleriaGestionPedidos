@@ -183,6 +183,70 @@ body {
 }
 
 .alerta-ruta.exito { background: #dcfce7; border-left-color: var(--verde-ruta); color: #166534; }
+
+.cobro-entrega {
+	margin-top: 14px;
+	padding: 12px;
+	background: #f8faf8;
+	border: 1px solid #e2e8e3;
+	border-radius: 5px;
+}
+
+.etiqueta-cobro {
+	display: block;
+	margin-bottom: 6px;
+	color: #4a5a51;
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+.grupo-cobro {
+	display: flex;
+	align-items: stretch;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid #b9c6bd;
+	border-radius: 5px;
+}
+
+.signo-cobro {
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	background: #eef2ef;
+	color: #64736c;
+	font-weight: 700;
+}
+
+.campo-cobro {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 0;
+	background: transparent;
+	color: var(--tinta-ruta);
+	font: inherit;
+	font-size: 1.05rem;
+	font-weight: 700;
+}
+
+.campo-cobro:focus { outline: 2px solid #7aa88d; outline-offset: -2px; }
+.campo-cobro:disabled { color: #7a8780; }
+
+.texto-cobro {
+	display: block;
+	margin-top: 6px;
+	color: #64736c;
+	font-size: 0.78rem;
+}
+
+.pedido-pagado {
+	margin: 0;
+	color: var(--verde-ruta);
+	font-size: 0.86rem;
+	font-weight: 700;
+}
+
 .d-none { display: none !important; }
 
 @media (max-width: 560px) {

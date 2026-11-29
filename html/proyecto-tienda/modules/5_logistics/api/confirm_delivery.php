@@ -10,10 +10,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 
 require_once __DIR__ . '/LogisticsModel.php';
 
-function responderConfirmacionEntrega(bool $exito, string $mensaje, int $codigo = 200): never
+function responderConfirmacionEntrega(bool $exito, string $mensaje, int $codigo = 200, array $datos = []): never
 {
 	http_response_code($codigo);
-	echo json_encode(['exito' => $exito, 'mensaje' => $mensaje], JSON_UNESCAPED_UNICODE);
+	echo json_encode(array_merge(['exito' => $exito, 'mensaje' => $mensaje], $datos), JSON_UNESCAPED_UNICODE);
 	exit;
 }
 
@@ -36,12 +36,29 @@ if (!$idPedido || $idPedido <= 0) {
 	responderConfirmacionEntrega(false, 'Identificador de pedido inválido.', 422);
 }
 
+$montoEntrada = $datos['monto_cobrado'] ?? 0;
+if (!is_numeric($montoEntrada) || !is_finite((float)$montoEntrada) || (float)$montoEntrada < 0) {
+	responderConfirmacionEntrega(false, 'El monto cobrado no es válido.', 422);
+}
+
 try {
 	$modeloLogistica = new LogisticsModel();
-	if (!$modeloLogistica->confirmarEntrega((int)$idPedido, (int)$_SESSION['id_repartidor'])) {
-		responderConfirmacionEntrega(false, 'La entrega no está asignada a tu ruta o ya fue confirmada.', 409);
-	}
-	responderConfirmacionEntrega(true, 'Entrega confirmada.');
+	$resultado = $modeloLogistica->confirmarEntregaYCobro(
+		(int)$idPedido,
+		(int)$_SESSION['id_repartidor'],
+		(float)$montoEntrada
+	);
+	$mensaje = $resultado['monto_cobrado'] > 0
+		? 'Entrega confirmada. Cobro de $' . number_format($resultado['monto_cobrado'], 2) . ' registrado en el corte del día.'
+		: 'Entrega confirmada.';
+	responderConfirmacionEntrega(true, $mensaje, 200, [
+		'fecha_entrega' => $resultado['fecha_entrega'],
+		'monto_cobrado' => $resultado['monto_cobrado'],
+	]);
+} catch (EntregaNoDisponibleException $error) {
+	responderConfirmacionEntrega(false, $error->getMessage(), 409);
+} catch (CobroEntregaInvalidoException $error) {
+	responderConfirmacionEntrega(false, $error->getMessage(), 422);
 } catch (Throwable $error) {
 	error_log('confirm_delivery.php: ' . $error->getMessage());
 	responderConfirmacionEntrega(false, 'No fue posible confirmar la entrega.', 500);
