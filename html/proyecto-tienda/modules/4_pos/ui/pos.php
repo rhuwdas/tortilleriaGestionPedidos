@@ -65,6 +65,9 @@ $rolUsuario = htmlspecialchars($_SESSION['rol'], ENT_QUOTES, 'UTF-8');
             </a>
             <div class="usuario-activo">
                 <span><i class="bi bi-person-circle me-1" aria-hidden="true"></i><?= $nombreUsuario ?> · <?= $rolUsuario ?></span>
+                <a href="/proyecto-tienda/?ruta=/cierre-caja" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Cierre de caja
+                </a>
                 <a href="/proyecto-tienda/?ruta=/logout" class="btn btn-sm btn-outline-light">
                     <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Salir
                 </a>
